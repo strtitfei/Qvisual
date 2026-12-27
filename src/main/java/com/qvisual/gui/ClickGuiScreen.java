@@ -1,5 +1,6 @@
 package com.qvisual.gui;
 
+import net.minecraft.client.gui.Click;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.text.Text;
@@ -105,8 +106,10 @@ public final class ClickGuiScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(double mouseX, double mouseY, int button) {
-        if (button != 0) return super.mouseClicked(mouseX, mouseY, button);
+    public boolean mouseClicked(Click click, boolean doubled) {
+        if (click.button() != 0) return super.mouseClicked(click, doubled);
+        double mouseX = click.x();
+        double mouseY = click.y();
 
         int px = originX(), py = originY();
         int sbX = px, sbY = py + TITLE_H;
@@ -136,7 +139,7 @@ public final class ClickGuiScreen extends Screen {
             ry += ROW_H;
         }
 
-        return super.mouseClicked(mouseX, mouseY, button);
+        return super.mouseClicked(click, doubled);
     }
 
     @Override

@@ -22,6 +22,8 @@ public final class ClickGuiScreen extends Screen {
     private static final int SIDEBAR_W = 150;
     private static final int TITLE_H = 44;
     private static final int ROW_H = 44;
+    private static final int CARD_H = 42;
+    private static final int CARD_GAP = 8;
 
     private final Map<String, List<Module>> categories = new LinkedHashMap<>();
     private String selected;
@@ -78,28 +80,29 @@ public final class ClickGuiScreen extends Screen {
             boolean active = cat.equals(selected);
             boolean hovered = mouseX >= sbX && mouseX < sbX + SIDEBAR_W && mouseY >= cy && mouseY < cy + 34;
             if (active) {
-                context.fill(sbX + 6, cy, sbX + SIDEBAR_W - 6, cy + 34, Theme.ROW_SELECTED);
+                Theme.roundedFill(context, sbX + 6, cy, SIDEBAR_W - 12, 34, Theme.ROW_SELECTED, 5);
                 context.fill(sbX + 6, cy, sbX + 9, cy + 34, Theme.ACCENT);
             } else if (hovered) {
-                context.fill(sbX + 6, cy, sbX + SIDEBAR_W - 6, cy + 34, Theme.ROW_FILL);
+                Theme.roundedFill(context, sbX + 6, cy, SIDEBAR_W - 12, 34, Theme.ROW_FILL, 5);
             }
             context.drawText(textRenderer, Text.literal(cat), sbX + 20, cy + 13,
                     active ? Theme.TEXT : Theme.TEXT_MUTED, false);
             cy += 37;
         }
 
-        // Module list for the selected category
+        // Module list for the selected category — individual gapped cards
         int listX = sbX + SIDEBAR_W, listY = sbY;
         int listW = PANEL_W - SIDEBAR_W;
-        int ry = listY + 10;
+        int cardW = listW - 24;
+        int ry = listY + 12;
         for (Module m : categories.get(selected)) {
-            boolean hovered = mouseX >= listX && mouseX < listX + listW && mouseY >= ry && mouseY < ry + ROW_H;
-            Theme.row(context, listX + 10, ry, listW - 20, ROW_H - 6, hovered);
-            context.drawText(textRenderer, Text.literal(m.name), listX + 22, ry + 8, Theme.TEXT, false);
-            context.drawText(textRenderer, Text.literal(m.description), listX + 22, ry + 20, Theme.TEXT_MUTED, false);
-            Theme.toggle(context, listX + listW - 20 - Theme.toggleWidth() - 10,
-                    ry + ((ROW_H - 6) - Theme.toggleHeight()) / 2, m.isEnabled());
-            ry += ROW_H;
+            boolean hovered = mouseX >= listX + 12 && mouseX < listX + 12 + cardW && mouseY >= ry && mouseY < ry + CARD_H;
+            Theme.moduleCard(context, listX + 12, ry, cardW, CARD_H, hovered);
+            context.drawText(textRenderer, Text.literal(m.name), listX + 24, ry + 7, Theme.TEXT, false);
+            context.drawText(textRenderer, Text.literal(m.description), listX + 24, ry + 19, Theme.TEXT_MUTED, false);
+            Theme.toggle(context, listX + 12 + cardW - Theme.toggleWidth() - 12,
+                    ry + (CARD_H - Theme.toggleHeight()) / 2, m.isEnabled());
+            ry += CARD_H + CARD_GAP;
         }
 
         super.render(context, mouseX, mouseY, delta);
@@ -127,16 +130,17 @@ public final class ClickGuiScreen extends Screen {
         // Module toggles
         int listX = sbX + SIDEBAR_W;
         int listW = PANEL_W - SIDEBAR_W;
-        int ry = sbY + 10;
+        int cardW = listW - 24;
+        int ry = sbY + 12;
         for (Module m : categories.get(selected)) {
-            int toggleX = listX + listW - 20 - Theme.toggleWidth() - 10;
-            int toggleY = ry + ((ROW_H - 6) - Theme.toggleHeight()) / 2;
+            int toggleX = listX + 12 + cardW - Theme.toggleWidth() - 12;
+            int toggleY = ry + (CARD_H - Theme.toggleHeight()) / 2;
             if (mouseX >= toggleX - 4 && mouseX < toggleX + Theme.toggleWidth() + 4
                     && mouseY >= toggleY - 4 && mouseY < toggleY + Theme.toggleHeight() + 4) {
                 m.toggle();
                 return true;
             }
-            ry += ROW_H;
+            ry += CARD_H + CARD_GAP;
         }
 
         return super.mouseClicked(click, doubled);

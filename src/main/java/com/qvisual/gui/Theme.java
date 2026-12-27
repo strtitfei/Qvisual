@@ -13,13 +13,13 @@ public final class Theme {
     private Theme() {}
 
     public static final int SCRIM         = 0xB0000000; // dims the game behind the whole menu
-    public static final int PANEL_FILL    = 0x59303035; // translucent gray glass — bumped up for contrast
+    public static final int PANEL_FILL    = 0x70303035; // translucent gray glass — bumped up for contrast
     public static final int PANEL_SHEEN   = 0x33FFFFFF;  // top highlight band
     public static final int PANEL_BORDER  = 0x40FFFFFF;
-    public static final int SIDEBAR_FILL  = 0x30000000;
+    public static final int SIDEBAR_FILL  = 0x38000000;
     public static final int SIDEBAR_BORDER= 0x1EFFFFFF;
-    public static final int ROW_FILL      = 0x2AFFFFFF; // module cards — brighter than before
-    public static final int ROW_FILL_HOVER= 0x3CFFFFFF;
+    public static final int ROW_FILL      = 0x40FFFFFF; // module cards — brighter than before
+    public static final int ROW_FILL_HOVER= 0x58FFFFFF;
     public static final int ROW_BORDER    = 0x26FFFFFF;
     public static final int ROW_SELECTED  = 0x26FFFFFF;
     public static final int ACCENT        = 0xFFD8D9DD; // soft silver accent (active rail marker)
@@ -34,16 +34,31 @@ public final class Theme {
     public static final int TOGGLE_KNOB_OFF = 0xFFB9BABF;
 
     /**
-     * Cheap "rounded" fill: cuts the four corners off a rect by filling a
-     * plus-shape instead of a full rectangle. Vanilla fill() can't draw
-     * curves, so this trades a true curve for a 45°-cut corner — convincing
-     * enough at small radii (3-5px) and free of any shader.
+     * Rounded fill via per-row quarter-circles: vanilla fill() can't draw
+     * curves, so each of the top/bottom r rows gets its own 1px-tall strip,
+     * inset on both sides by how far a real circle of that radius would be
+     * at that row. Works correctly at any radius, including radius == h/2
+     * (a full pill/circle) — the earlier two-rect "corner cut" version
+     * degenerated to a flat rectangle exactly in that case.
      */
     public static void roundedFill(DrawContext ctx, int x, int y, int w, int h, int color, int radius) {
         if (w <= 0 || h <= 0) return;
         int r = Math.max(0, Math.min(radius, Math.min(w, h) / 2));
-        ctx.fill(x + r, y, x + w - r, y + h, color);
-        ctx.fill(x, y + r, x + w, y + h - r, color);
+        if (r == 0) {
+            ctx.fill(x, y, x + w, y + h, color);
+            return;
+        }
+        if (h - 2 * r > 0) {
+            ctx.fill(x, y + r, x + w, y + h - r, color);
+        }
+        for (int i = 0; i < r; i++) {
+            int dy = r - i;
+            int dx = (int) Math.round(r - Math.sqrt(Math.max(0.0, (double) (r * r - dy * dy))));
+            if (w - 2 * dx > 0) {
+                ctx.fill(x + dx, y + i, x + w - dx, y + i + 1, color);
+                ctx.fill(x + dx, y + h - 1 - i, x + w - dx, y + h - i, color);
+            }
+        }
     }
 
     /** Flat rounded-ish glass panel: a fill plus a one-pixel sheen along the top. */

@@ -61,11 +61,17 @@ public final class Theme {
         }
     }
 
-    /** Flat rounded-ish glass panel: a fill plus a one-pixel sheen along the top. */
+    /** Flat rounded-ish glass panel: a fill plus a short gradient sheen along the top. */
     public static void panel(DrawContext ctx, int x, int y, int w, int h) {
         int r = 8;
+        int sheenH = 22;
         roundedFill(ctx, x, y, w, h, PANEL_FILL, r);
-        roundedFill(ctx, x, y, w, Math.max(1, h / 4), PANEL_SHEEN, r);
+        // Below the rounded top rows the panel is already full width, so the
+        // fade can just be a plain gradient — no flat block overlapping
+        // whatever sits below it.
+        if (sheenH > r) {
+            ctx.fillGradient(x, y + r, x + w, y + sheenH, PANEL_SHEEN, 0x00FFFFFF);
+        }
         ctx.fill(x + r, y, x + w - r, y + 1, PANEL_BORDER);
         ctx.fill(x, y + r, x + 1, y + h - r, PANEL_BORDER);
         ctx.fill(x + w - 1, y + r, x + w, y + h - r, PANEL_BORDER);
